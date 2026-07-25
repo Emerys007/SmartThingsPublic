@@ -1,4 +1,4 @@
-/**
+﻿/**
  *  Copyright 2015 SmartThings
  *
  *  Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
@@ -27,6 +27,10 @@ metadata {
 		main "switch"
 		details "switch"
 	}
+
+	preferences {
+		input name: "sparkApiKey", type: "password", title: "Spark API key", required: true
+	}
 }
 
 def parse(String description) {
@@ -43,8 +47,11 @@ def off() {
 }
 
 private put(action) {
-	// TODO: will this be configurable by user?
-	def apiKey = "fb91rfPFS84wmzH3"
+	def apiKey = settings.sparkApiKey
+	if (!apiKey) {
+		log.error "Spark API key is not configured"
+		return
+	}
 
 	rest(
 			method: 'PUT',
